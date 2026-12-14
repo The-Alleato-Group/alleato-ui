@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { XIcon } from "lucide-react";
-import { Dialog as DialogPrimitive } from "radix-ui";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 
 import { cn } from "../lib/utils";
 import { actionRowClassName } from "./action-row";
@@ -76,8 +76,8 @@ function DialogContent({
 }) {
   const isMobile = useIsMobile();
   // All dialog consumers share the phone presentation; callers cannot forget
-  // to opt into a responsive wrapper. Keep the existing Radix root and title
-  // context, and reuse the canonical sheet's edge motion and focus handling.
+  // to opt into a responsive wrapper. Dialog and SheetContent import the same
+  // Radix module so the portal and title share the root context in every consumer.
   if (isMobile) {
     return (
       <SheetContent

@@ -17,7 +17,7 @@ Install a published [GitHub release](https://github.com/The-Alleato-Group/alleat
 tag (the package is not published to npm):
 
 ```bash
-pnpm add github:The-Alleato-Group/alleato-ui#v0.8.1
+pnpm add github:The-Alleato-Group/alleato-ui#v0.8.2
 ```
 
 To update an app, change the tag in its `package.json` and reinstall.
