@@ -1695,7 +1695,8 @@ export interface UnifiedTablePageProps<T> {
     totalPages: number;
     perPage: number;
     onPageChange: (page: number) => void;
-    onPerPageChange: (perPage: string) => void;
+    /** Omit when the server supplies a fixed page size. */
+    onPerPageChange?: (perPage: string) => void;
     clientSide?: boolean;
     /**
      * Records across every page of a server-paginated table. The footer shows
@@ -2032,8 +2033,8 @@ export function UnifiedTablePage<T>({
   // Such a table stays on pages until it opts in by reporting `isFetching`.
   const supportsContinuousLoading =
     !pagination ||
-    pagination.clientSide === true ||
-    data.isFetching !== undefined;
+    (Boolean(pagination.onPerPageChange) &&
+      (pagination.clientSide === true || data.isFetching !== undefined));
   const shouldContinuouslyLoad =
     paginationBehavior === "scroll" &&
     resolvedFeatures.enablePagination &&
@@ -2062,7 +2063,7 @@ export function UnifiedTablePage<T>({
     appliedControlledRowPreferenceRef.current = true;
     const preferredPerPage = readUnifiedTablePreferences().perPage;
     if (preferredPerPage && preferredPerPage !== pagination.perPage) {
-      pagination.onPerPageChange(String(preferredPerPage));
+      pagination.onPerPageChange?.(String(preferredPerPage));
     }
   }, [pagination]);
 
@@ -3326,7 +3327,7 @@ export function UnifiedTablePage<T>({
         });
       }
       if (pagination) {
-        pagination.onPerPageChange(perPage);
+        pagination.onPerPageChange?.(perPage);
       } else {
         setInternalPerPage(parsed);
         setInternalPage(1);
@@ -6316,29 +6317,33 @@ export function UnifiedTablePage<T>({
             data-print-hide=""
             className="flex items-center justify-between gap-4 pt-4"
           >
-            <Select value={rowsMenuValue} onValueChange={handleRowsMenuChange}>
-              <SelectTrigger
-                variant="inline"
-                size="sm"
-                className="h-8 w-auto gap-1 px-1 text-sm text-muted-foreground"
-                aria-label="Rows to show"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {[10, 25, 50, 100, 150].map((size) => (
-                  <SelectItem key={size} value={String(size)}>
-                    {size} per page
-                  </SelectItem>
-                ))}
-                {supportsContinuousLoading ? (
-                  <>
-                    <SelectSeparator />
-                    <SelectItem value="scroll">Continue on scroll</SelectItem>
-                  </>
-                ) : null}
-              </SelectContent>
-            </Select>
+            {paginProps.onPerPageChange ? (
+              <Select value={rowsMenuValue} onValueChange={handleRowsMenuChange}>
+                <SelectTrigger
+                  variant="inline"
+                  size="sm"
+                  className="h-8 w-auto gap-1 px-1 text-sm text-muted-foreground"
+                  aria-label="Rows to show"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {[10, 25, 50, 100, 150].map((size) => (
+                    <SelectItem key={size} value={String(size)}>
+                      {size} per page
+                    </SelectItem>
+                  ))}
+                  {supportsContinuousLoading ? (
+                    <>
+                      <SelectSeparator />
+                      <SelectItem value="scroll">Continue on scroll</SelectItem>
+                    </>
+                  ) : null}
+                </SelectContent>
+              </Select>
+            ) : (
+              <span aria-hidden="true" />
+            )}
             {shouldContinuouslyLoad ? (
               <div
                 ref={autoLoadSentinelRef}
