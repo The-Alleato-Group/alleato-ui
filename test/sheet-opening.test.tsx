@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "../src/components/sheet";
 import { Drawer, DrawerContent, DrawerTitle, DrawerTrigger } from "../src/components/drawer";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../src/components/dialog";
 import { useSheetOpening } from "../src/hooks/use-sheet-opening";
 
 function viewport(width: number) {
@@ -93,4 +94,17 @@ it("tracks the visible keyboard viewport and removes listeners on unmount", () =
   expect(content.style.getPropertyValue("--sheet-viewport-bottom")).toBe("0px");
   mounted.unmount();
   expect(remove.mock.calls.map(([type]) => type)).toEqual(["resize", "scroll"]);
+});
+
+it("opens a Dialog through the shared bottom sheet at phone width", async () => {
+  render(
+    <Dialog defaultOpen>
+      <DialogContent>
+        <DialogTitle>Report filters</DialogTitle>
+        <DialogDescription>Choose a week.</DialogDescription>
+      </DialogContent>
+    </Dialog>,
+  );
+  const content = await screen.findByRole("dialog", { name: "Report filters" });
+  expect(content.dataset.presentation).toBe("bottom-sheet");
 });
