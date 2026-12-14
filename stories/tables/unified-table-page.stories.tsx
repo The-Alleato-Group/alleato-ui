@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
+import { ReadOnlyTable } from "@alleato/ui/tables/read-only-table";
 import { StatusBadge } from "@alleato/ui/ds/status-badge";
 import { Text } from "@alleato/ui/ds/text";
 import {
@@ -130,3 +131,65 @@ type Story = StoryObj<typeof meta>;
 export const ProjectRecords: Story = {};
 export const Empty: Story = { args: { empty: true } };
 export const Loading: Story = { args: { loading: true } };
+
+function ReadOnlyProjectTable() {
+  const [status, setStatus] = useState<string | undefined>();
+  const [page, setPage] = useState(1);
+  const [opened, setOpened] = useState<string | null>(null);
+  const rows = projects.filter((project) => !status || project.status === status);
+  return (
+    <section className="p-4">
+      <h1 className="mb-3 text-lg font-semibold">Project records</h1>
+      <ReadOnlyTable
+        title="Project records"
+        toolbar={{
+          totalItems: projects.length,
+          filteredItems: rows.length,
+          searchValue: "",
+          onSearchChange: () => {},
+          filters: [{
+            id: "status",
+            label: "Status",
+            type: "select",
+            options: [...new Set(projects.map((project) => project.status))].map((value) => ({
+              value,
+              label: value,
+            })),
+          }],
+          activeFilters: { status },
+          onFilterChange: (filters) => {
+            setStatus(typeof filters.status === "string" ? filters.status : undefined);
+            setPage(1);
+          },
+        }}
+        data={{ items: rows.slice(page - 1, page), isLoading: false }}
+        table={{
+          columns: [
+            { id: "name", label: "Project", render: (row) => row.name },
+            { id: "owner", label: "Owner", render: (row) => row.owner },
+            { id: "status", label: "Status", render: (row) => <StatusBadge status={row.status} /> },
+          ],
+          getRowId: (row) => row.id,
+          onRowClick: (row) => setOpened(row.name),
+        }}
+        pagination={{
+          page,
+          totalPages: rows.length,
+          totalItems: rows.length,
+          perPage: 1,
+          onPageChange: setPage,
+        }}
+        emptyState={{
+          title: "No projects",
+          description: "No projects are available.",
+          filteredDescription: "No projects match this status.",
+          isFiltered: Boolean(status),
+        }}
+        features={{ enableFilters: true, enableSearch: false, enableColumnToggle: true }}
+      />
+      {opened && <p className="mt-3" role="status">Opened {opened}</p>}
+    </section>
+  );
+}
+
+export const ReadOnlyReport: Story = { render: () => <ReadOnlyProjectTable /> };

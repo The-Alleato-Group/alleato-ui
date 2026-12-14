@@ -14,10 +14,10 @@ version bump.
 ## Install
 
 Install a published [GitHub release](https://github.com/The-Alleato-Group/alleato-ui/releases)
-tag (the package is not published to npm). The release in this change is v0.6.5:
+tag (the package is not published to npm):
 
 ```bash
-pnpm add github:The-Alleato-Group/alleato-ui#v0.6.5
+pnpm add github:The-Alleato-Group/alleato-ui#v0.8.1
 ```
 
 To update an app, change the tag in its `package.json` and reinstall.
@@ -143,6 +143,12 @@ import { applicationTableHost } from "./application-table-host";
   <UnifiedTablePage {...tableProps} />
 </TableHostProvider>
 ```
+
+For a report inside an existing page, import `ReadOnlyTable` from
+`@alleato/ui/tables/read-only-table`. It uses the same toolbar, rows, mobile
+cards and pager. Supply the scoped records and filter callbacks from the app.
+Omit `pagination.onPerPageChange` for a fixed server page size. The **Read Only
+Report** example in **Tables → Unified table page** shows this integration.
 
 Create one stable, typed `TableHost` adapter per app. Supply the existing page
 header, route tabs, header actions, bulk-edit dialog, saved-view menu, panel
