@@ -76,11 +76,11 @@
     --popover: 0 0% 100%;
     --popover-foreground: var(--neutral-900);
     /* The page canvas behind white cards on a detail composition (prime
-       contract, commitment). #F4F4F5 — the mockup's pageBg. It was
-       var(--neutral-50) = #ffffff, so DESIGN.md's "white Card surfaces on
-       the tinted bg-surface-alt canvas" rendered white-on-white and the
-       cards had no edge (owner, 2026-09-23). */
-    --surface-alt: 240 5% 96%;
+       contract, commitment, ASRS estimate). #F9F9F9, a neutral gray (owner,
+       2026-12-16: #F4F4F5 read too dark). It was var(--neutral-50) = #ffffff,
+       so DESIGN.md's "white Card surfaces on the tinted bg-surface-alt canvas"
+       rendered white-on-white and the cards had no edge (owner, 2026-09-23). */
+    --surface-alt: 0 0% 97.65%;
     --surface-soft: var(--neutral-100);
     /* Secondary working surface (#F9FAFB). Use for quiet, grouped context. */
     --background-secondary: 210 20% 98.04%;
