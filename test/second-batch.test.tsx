@@ -106,6 +106,31 @@ describe("shared design-system contracts", () => {
     expect(screen.getByRole("button", { name: "Post comment" }).hasAttribute("disabled")).toBe(true);
   });
 
+  it("shows the mention button by default and hides it when mentions are disabled", () => {
+    const { rerender } = render(
+      <CommentComposer
+        author={{ name: "Megan Harrison" }}
+        users={[]}
+        value=""
+        onChange={() => undefined}
+        onSubmit={() => undefined}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Mention someone" })).toBeTruthy();
+
+    rerender(
+      <CommentComposer
+        author={{ name: "Megan Harrison" }}
+        users={[]}
+        value=""
+        onChange={() => undefined}
+        onSubmit={() => undefined}
+        mentionsEnabled={false}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Mention someone" })).toBeNull();
+  });
+
   it("opens mention suggestions from the composer toolbar", () => {
     vi.stubGlobal("requestAnimationFrame", () => 1);
     function Harness() {
