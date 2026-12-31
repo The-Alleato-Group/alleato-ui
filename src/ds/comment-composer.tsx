@@ -40,6 +40,8 @@ export interface CommentComposerProps extends Omit<
   after?: React.ReactNode;
   mentionError?: React.ReactNode;
   containerProps?: Omit<React.ComponentProps<"div">, "children" | "className">;
+  /** When false, the composer does not render the mention button. Defaults to true. */
+  mentionsEnabled?: boolean;
 }
 
 /**
@@ -75,6 +77,7 @@ export const CommentComposer = React.forwardRef<
     after,
     mentionError,
     containerProps,
+    mentionsEnabled = true,
     onKeyDown,
     ...textareaProps
   },
@@ -181,18 +184,20 @@ export const CommentComposer = React.forwardRef<
         {startActions ? (
           <div className="flex items-center">{startActions}</div>
         ) : null}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Mention someone"
-          title="Mention someone"
-          disabled={disabled || pending}
-          className="size-7 rounded-md text-muted-foreground hover:text-foreground"
-          onClick={insertMentionTrigger}
-        >
-          <AtSign className="size-4" />
-        </Button>
+        {mentionsEnabled ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Mention someone"
+            title="Mention someone"
+            disabled={disabled || pending}
+            className="size-7 rounded-md text-muted-foreground hover:text-foreground"
+            onClick={insertMentionTrigger}
+          >
+            <AtSign className="size-4" />
+          </Button>
+        ) : null}
         <div className="ml-auto flex items-center gap-2">
           {endActions}
           {submitHint}
